@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manajemen Lowongan Kerja</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Daftar Lowongan Kerja</h2>
+
+    <form id="lokerForm" class="mb-4">
+        <div class="form-group">
+            <label>ID:</label>
+            <input type="text" class="form-control" id="lokerID" required>
+        </div>
+        <div class="form-group">
+            <label>Posisi:</label>
+            <input type="text" class="form-control" id="lokerPosisi" required>
+        </div>
+        <div class="form-group">
+            <label>Perusahaan:</label>
+            <input type="text" class="form-control" id="lokerPerusahaan" required>
+        </div>
+        <div class="form-group">
+            <label>Lokasi:</label>
+            <input type="text" class="form-control" id="lokerLokasi" required>
+        </div>
+        <br>
+        <button type="submit" class="btn btn-primary">Add Loker</button>
+    </form>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Posisi</th>
+                <th>Perusahaan</th>
+                <th>Lokasi</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="lokerTableBody"></tbody>
+    </table>
+</div>
+
+<script>
+    
+    const script_url = 'https://script.google.com/macros/s/AKfycbzA3FgqzfsTsO7iq-ijTAkdRe36ky0wwkbu8mDCNIPuYfRy-H_j7tlS9Hs1NHlZeaUbNw/exec';
+
+    $(document).ready(function() {
+        loadJobs();
+
+        function loadJobs() {
+            $.ajax({
+                url: script_url,
+                type: "GET",
+                data: { action: "read" },
+                dataType: "jsonp",
+                success: function(response) {
+                    const tbody = $('#lokerTableBody').empty(); 
+                    response.forEach(job => {
+                        tbody.append(`<tr>
+                            <td>${job.ID}</td>
+                            <td>${job.Posisi}</td>
+                            <td>${job.Perusahaan}</td>
+                            <td>${job.Lokasi}</td>
+                            <td><span class="badge badge-success">${job.Status}</span></td>
+                            <td><button class="btn btn-danger btn-sm" onclick="deleteJob('${job.ID}')">Hapus</button></td>
+                        </tr>`);
+                    });
+                }
+            });
+        }
+
+        $('#lokerForm').on('submit', function(e) {
+            e.preventDefault();
+            $.ajax({
+                url: script_url,
+                type: "GET",
+                dataType: "jsonp",
+                data: {
+                    action: "insert",
+                    id: $('#lokerID').val(), 
+                    posisi: $('#lokerPosisi').val(),
+                    perusahaan: $('#lokerPerusahaan').val(),
+                    lokasi: $('#lokerLokasi').val()
+                },
+                success: function(res) {
+                    alert(res.result);
+                    $('#lokerForm')[0].reset();
+                    loadJobs();
+                }
+            });
+        });
+
+        window.deleteJob = function(id) {
+            if(confirm("Hapus ID " + id + "?")) {
+                $.ajax({
+                    url: script_url,
+                    type: "GET",
+                    dataType: "jsonp",
+                    data: { action: "delete", id: id },
+                    success: function(res) {
+                        alert(res.result);
+                        loadJobs();
+                    }
+                });
+            }
+        };
+    });
+</script>
+</body>
+</html>
